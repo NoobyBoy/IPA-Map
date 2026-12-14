@@ -64,7 +64,7 @@ function selectLanguage(index) {
     document.getElementById('ipa-content').innerHTML = buildIPAChart(inventory);
 }
 
-// Ex. « 34 phonemes (20 consonants, 14 vowels) · Source: PHOIBLE, EA »
+// Ex. « 34 phonemes (20 consonants, 14 vowels) · Variety: Lisbon »
 function describeInventory(inventory) {
     const counts = [plural(inventory.consonants.length, 'consonant'), plural(inventory.vowels.length, 'vowel')];
     if (inventory.tones.length > 0) {
@@ -75,7 +75,6 @@ function describeInventory(inventory) {
     if (inventory.dialect) {
         parts.push(`Variety: ${inventory.dialect}`);
     }
-    parts.push(`Source: PHOIBLE, ${inventory.source.toUpperCase()}`);
     return parts.join(' · ');
 }
 

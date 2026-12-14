@@ -361,6 +361,21 @@ body.map-explored .map-hint {
 	line-height: 1.4;
 }
 
+/* Même pastille que sur le trapèze des voyelles (.vowel-badge) */
+.legend-badge {
+	display: grid;
+	flex: none;
+	place-items: center;
+	width: 1rem;
+	height: 1rem;
+	border-radius: 50%;
+	background: var(--accent);
+	color: var(--on-accent);
+	font-size: 0.75rem;
+	font-weight: 700;
+	line-height: 1;
+}
+
 .chart-section + .chart-section {
 	margin-top: 2rem;
 }
@@ -424,8 +439,12 @@ button.phoneme:active {
 
 /* Tableau des consonnes */
 
+/* Le cadre est posé sur la zone qui défile : les coins arrondis découpent
+   aussi la colonne des intitulés quand le tableau défile sur téléphone. */
 .table-scroll {
 	overflow-x: auto;
+	border: 1px solid var(--border-strong);
+	border-radius: var(--radius);
 }
 
 .consonant-table {
@@ -435,7 +454,7 @@ button.phoneme:active {
 }
 
 .consonant-table thead th {
-	padding: 0 0.1rem 0.4rem;
+	padding: 0.5rem 0.1rem 0.4rem;
 	color: var(--text-muted);
 	font-weight: 600;
 	line-height: 1.15;
@@ -457,7 +476,7 @@ button.phoneme:active {
 	left: 0;
 	z-index: 1;
 	min-width: 5rem;
-	padding: 0.2rem 0.5rem 0.2rem 0;
+	padding: 0.2rem 0.5rem 0.2rem 0.6rem;
 	border-top: 1px solid var(--border);
 	background: var(--surface);
 	color: var(--text-muted);
@@ -475,6 +494,11 @@ button.phoneme:active {
 
 .consonant-table td.place-start {
 	border-left: 1px solid var(--border);
+}
+
+/* Un peu d'air entre la dernière colonne et le cadre */
+.consonant-table tr > :last-child {
+	padding-right: 0.4rem;
 }
 
 .consonant-table .phoneme {

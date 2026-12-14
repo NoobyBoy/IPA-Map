@@ -138,8 +138,9 @@ function consonantGroup(phoneme, letters) {
 function buildIPAChart(inventory) {
     const { consonants, vowels, groups } = sortInventory(inventory);
     const marginal = new Set(inventory.marginal || []);
+    const hasVowelBadges = Object.keys(VOWEL_POSITIONS).some(symbol => (vowels[symbol] || []).length > 1);
 
-    return buildLegend(marginal.size > 0)
+    return buildLegend({ hasMarginal: marginal.size > 0, hasVowelBadges })
         + '<section class="chart-section"><h3>Pulmonic consonants</h3>'
         + buildConsonantTable(consonants, marginal)
         + '</section>'
@@ -150,12 +151,13 @@ function buildIPAChart(inventory) {
         + buildOtherSounds(groups, marginal);
 }
 
-function buildLegend(hasMarginal) {
+function buildLegend({ hasMarginal, hasVowelBadges }) {
     const sample = classes => `<span class="phoneme ${classes}" aria-hidden="true">a</span>`;
     const items = [
         `<li>${sample('is-present')} In this language</li>`,
         `<li>${sample('is-absent')} Not in this language</li>`,
         hasMarginal ? `<li>${sample('is-present is-marginal')} Marginal (rare or borrowed)</li>` : '',
+        hasVowelBadges ? '<li><span class="legend-badge" aria-hidden="true">+</span> Several vowels at this spot, see Vowel variants</li>' : '',
         `<li>${SPEAKER_ICON} Click a symbol to hear it</li>`
     ];
     return `<ul class="chart-legend" aria-label="Legend">${items.join('')}</ul>`;
