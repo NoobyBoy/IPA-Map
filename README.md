@@ -21,7 +21,8 @@ IPA Map is a web-based visualization tool that explores the phonetic diversity o
   - Phoneme inventories from the PHOIBLE database, preprocessed into a small local file (no download at runtime)
   - One representative inventory per language, with national varieties where PHOIBLE has them (e.g. American, Australian, New Zealand English)
   - Special handling for multilingual countries and language variants
-- **🎨 Visual Design**: Modern, responsive interface using HTML5 UP's Dimension theme
+- **🎨 Visual Design**: Responsive dark interface, layout adapted from HTML5 UP's Dimension theme
+- **🔊 Sounds**: Click a symbol in the chart to hear it
 - **🏳️ Country Flags**: Displays national flags alongside country information
 - **🌍 Comprehensive Coverage**: All recognized countries and territories with accurate linguistic data
 
@@ -44,10 +45,26 @@ The script downloads PHOIBLE and the country list, picks one inventory per langu
 Per-country language lists and pinned inventories are set at the top of the script (`COUNTRY_LANGUAGES`, `PINNED_INVENTORIES`, `COUNTRY_INVENTORIES`).
 
 ### Technical Implementation
-- **Frontend**: Pure HTML5, CSS3, JavaScript (no framework dependencies)
+- **Frontend**: Plain HTML, CSS and JavaScript: no framework, no jQuery, no build step
 - **Mapping**: amCharts 5 with GeoJSON world data
 - **Data Processing**: Python build script (`scripts/build_data.py`), run once to generate the data file
-- **Styling**: HTML5 UP Dimension theme with responsive design
+- **Styling**: A single hand-written stylesheet, layout adapted from HTML5 UP's Dimension theme
+
+### Project Structure
+```
+index.html                 Page skeleton: header with the map, footer, country dialog
+assets/css/main.css        All styles
+assets/data/ipa-data.js    Generated data: languages per country and their phonemes
+assets/js/map.js           amCharts world map
+assets/js/country-panel.js Country dialog: language buttons, opening and closing
+assets/js/ipa-chart.js     Consonant table and vowel trapezoid
+assets/js/sounds.js        Symbol-to-audio mapping and playback
+assets/js/app.js           Entry point
+assets/ipa_sounds/         Audio recordings of consonants and vowels
+images/                    Background images
+scripts/build_data.py      Builds assets/data/ipa-data.js from PHOIBLE
+```
+The scripts are plain `<script>` files (not ES modules), so the page also works when `index.html` is opened directly from disk.
 
 ## Language Coverage
 
@@ -88,10 +105,11 @@ The map covers all recognized countries and territories, including:
 3. **View Details**: Hover over countries to see their names and flags
 4. **Navigate**: Use zoom controls for detailed regional exploration
 
-## Data Credits
+## Credits
 
 - **PHOIBLE**: Moran, Steven & McCloy, Daniel (eds.), [phoible.org](https://phoible.org). Licensed under [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). `assets/data/ipa-data.js` is derived from it and shared under the same license.
 - **mledoze/countries**: [github.com/mledoze/countries](https://github.com/mledoze/countries), licensed under ODbL 1.0.
+- **Dimension** by [HTML5 UP](https://html5up.net): original page layout and background images, licensed under [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) (see `LICENSE.txt`).
 
 ## Contributing
 
