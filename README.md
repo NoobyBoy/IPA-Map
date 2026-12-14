@@ -17,9 +17,9 @@ IPA Map is a web-based visualization tool that explores the phonetic diversity o
 
 - **🗺️ Interactive World Map**: Built with amCharts, featuring zoom, pan, and hover effects
 - **🔤 Country-Specific Phonetic Data**: Displays IPA symbols for each country's official languages
-- **🔄 Real-Time Data Integration**: 
-  - Uses PHOIBLE database for comprehensive phoneme inventories
-  - Integrates with REST Countries API for language information
+- **📦 Bundled Data**: 
+  - Phoneme inventories from the PHOIBLE database, preprocessed into a small local file (no download at runtime)
+  - One representative inventory per language, with national varieties where PHOIBLE has them (e.g. American, Australian, New Zealand English)
   - Special handling for multilingual countries and language variants
 - **🎨 Visual Design**: Modern, responsive interface using HTML5 UP's Dimension theme
 - **🏳️ Country Flags**: Displays national flags alongside country information
@@ -29,13 +29,24 @@ IPA Map is a web-based visualization tool that explores the phonetic diversity o
 
 ### Data Sources
 - **PHOIBLE Database**: Provides comprehensive phoneme inventories for thousands of languages
-- **REST Countries API**: Supplies official language information by country
+- **mledoze/countries** (`world-countries` package): Supplies official language information by country
 - **Custom Language Mapping**: Special handling for multilingual countries and language variants
+
+All of this is combined by `scripts/build_data.py` into `assets/data/ipa-data.js`, which the page loads like any other script. The site itself never calls an external data API.
+
+### Updating the Data
+The data file is generated, not edited by hand. To refresh it (Python 3.8+, no dependencies):
+```bash
+python scripts/build_data.py
+```
+The script downloads PHOIBLE and the country list, picks one inventory per language, writes `assets/data/ipa-data.js` and reports languages missing from PHOIBLE. Add `--details` to list the inventory chosen for each language.
+
+Per-country language lists and pinned inventories are set at the top of the script (`COUNTRY_LANGUAGES`, `PINNED_INVENTORIES`, `COUNTRY_INVENTORIES`).
 
 ### Technical Implementation
 - **Frontend**: Pure HTML5, CSS3, JavaScript (no framework dependencies)
 - **Mapping**: amCharts 5 with GeoJSON world data
-- **Data Processing**: PapaParse for CSV parsing, langs library for language codes
+- **Data Processing**: Python build script (`scripts/build_data.py`), run once to generate the data file
 - **Styling**: HTML5 UP Dimension theme with responsive design
 
 ## Language Coverage
@@ -50,7 +61,7 @@ The map covers all recognized countries and territories, including:
 
 ### Prerequisites
 - Modern web browser (Chrome, Firefox, Safari, Edge)
-- Internet connection for API data fetching
+- Internet connection (amCharts and flags are loaded from CDNs)
 
 ### Installation
 1. Clone this repository:
@@ -76,6 +87,11 @@ The map covers all recognized countries and territories, including:
 2. **Discover Phonetics**: Click on any country to see its IPA phoneme inventory
 3. **View Details**: Hover over countries to see their names and flags
 4. **Navigate**: Use zoom controls for detailed regional exploration
+
+## Data Credits
+
+- **PHOIBLE**: Moran, Steven & McCloy, Daniel (eds.), [phoible.org](https://phoible.org). Licensed under [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). `assets/data/ipa-data.js` is derived from it and shared under the same license.
+- **mledoze/countries**: [github.com/mledoze/countries](https://github.com/mledoze/countries), licensed under ODbL 1.0.
 
 ## Contributing
 

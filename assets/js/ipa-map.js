@@ -1,76 +1,5 @@
 // IPA Map JavaScript
 
-const specialCountries = //dict of country code where language is not exactly equal to the ISO Code provided by restcountries API
-{
-   'AL' : ['als'],
-   'AR' : ['spa', 'gug'],
-   'AS' : ['eng', 'smq'],
-   'EG' : ['arz'], // arabic (egyptian)
-   'PY' : ['spa', 'gug'],
-   'BO' : ['spa', 'ayr', 'gug', 'quh'],
-   'MA' : ['ary', 'tzm', 'shi'], //
-   'DZ' : ['arb'], //
-   'NA' : ['afr', 'deu', 'eng', 'her', 'hgm', 'kwn', 'ndo'], //remove tsn (tswana), loz (lozi)
-   'NF' : ['eng'], //remove pih (Norfuk language)
-   'NO' : ['nob', 'sme'], // removed nno, smi => sme
-   'NP' : ['npi'], //
-   'BN' : ['kxd'], //
-   'AF' : ['pes', 'pst', 'pbu'], // pus => pes (persian), pst (western pashto) and pbu (northern pashto)
-   'AZ' : ['azb', 'azj'], //aze => azb (south azerbaijani) and azj (northern azerbaijani)
-   'BA' : ['hrv', 'srp'], //removed bos
-   'BQ' : ['nld', 'eng'], //removed pap (papiamento)
-   'BW' : ['eng'], //removed tsn (tswana)
-   'BY' : ['rus'], //removed bel (belarussian)
-   'CD' : ['fra', 'lin', 'swh'], // remove lua (luba-kasai) and kon (kongo)
-   'CG' : ['fra', 'lin'], //remove kon (kongo)
-   'CK' : ['eng'], //removed rar (cook islands maori)
-   'CN' : ['cmn'], // zho => cmn
-   'CW' : ['eng', 'nld'], //removed pap (papiamento)
-   'EE' : ['ekk'], // est => ekk
-   'AW' : ['nld'], //removed pap (papiamento)
-   'EH' :  ['shi', 'spa'], //removed mey
-   'ES' : ['spa', 'cat', 'eus'], //removed glc
-   'FJ' : ['eng', 'fij'], //removed hif (indian fijian)
-   'HK' : ['yue', 'eng'], // zho => yue
-   'HT' : ['fra', 'kmv'], //hat => kmv
-   'IM' : ['eng', 'gle'], //glv => gle
-   'IQ' : ['arb', 'ckb'], // removed arc
-   'IR' : ['pes'], //fas => pes
-   'KE' : ['eng', 'swh'], //swa => swh
-   'KI' : ['eng'], //remove gil (gilbertese)
-   'KZ' : ['rus'], //remove kaz (kazakh)
-   'LV': ['lvs'], //lat => lvs
-   'ME' : ['srp', 'als', 'hrv'], // bos ?? rmoved cnr (montenegrin)
-   'MG' : ['fra', 'plt'], // mlg => plt
-   'MH' : ['eng'] ,// removed mah (marshalese)
-   'MO' : ['cmn', 'por'], //zho => cmn
-   'MP' : ['eng', 'cha'], //remove cal (Carolinian)
-   'MW' : ['eng'], //removed nya
-   'MY' : ['eng', 'zsm'], //msa => zsm
-   'NR' : ['eng'], // no  nau (nauruan)
-   'NU' : ['eng'],	// no niu (niuean)
-   'NZ' : ['eng', 'mri'],
-   'PE':  ['spa', 'ayr', 'quh'], //aym => ayr, que => quh
-   'PG' : ['eng'], // removed 'tpi' (tok pisin), 'hmo' (hiri motu)
-   'SC' : ['eng', 'fra'], // removed 'crs' (seychellois creole)
-   'SG' : ['eng', 'cmn', 'tam', 'zsm'], //msa => zsm
-   'SZ' : ['eng'], // removed ssw (swati)
-   'TK' : ['eng'], // removed tkl (tokelauan), smo (samoan)
-   'TV' : ['eng'], // removed tvl (tuvaluan)
-   'TW' : ['cmn'], // no taiwainese mandarin codefound
-   'TZ' : ['eng', 'swh'], // swa => swh
-   'UG' : ['eng', 'swh'], // swa => swh
-   'UZ' : ['rus', 'uzn'], // uzb => uzn
-   'VA' : ['ita'], //remove 'lat'
-   'VU' : [ 'eng', 'fra'], // removed 'bis' (bislama),
-   'WS' : ['eng'], //removed smo (samoan)
-   'ZA' : ['afr', 'eng', 'nde',  'sot',  'xho', 'zul'], // nbl => nde, 'ven' (venda),'tso' (tsonga),'tsn' (tswana), 'ssw' (swati), 'nso' (Northern Sotho),
-   'ZW' : ['eng', 'kck', 'nde', 'sna', 'sot', 'toi',  'xho'] // removed : 'zib' , 'ven' (venda), 'tsn' (tswana), 'tso' (tsonga), 'nya' (chewa), 'ndc' (ndau), 'khi' (khoïsan), 'bwg'
-} 
-
-var languageDict = null;
-var languageNameDict = null;
-
 // Initialize the application
 function initializeApp() {
     // Test multi-consonant detection
@@ -78,14 +7,6 @@ function initializeApp() {
     
     // Test multi-vowel detection
     testMultiVowelDetection();
-    
-    loadPhoibleData().then((result) => {
-        languageDict = groupPhonemesByLanguage(result); 
-        languageNameDict = groupLanguageNameByLanguageCode(result);
-        //console.log(languageDict);
-        //console.log(languageNameDict);
-    })
-    .catch(console.error);
 
     // Create root element
     var root = am5.Root.new("chartdiv");
@@ -177,7 +98,7 @@ async function onClick(ev) {
     // Add a small delay to ensure the loading animation is visible
     await new Promise(resolve => setTimeout(resolve, 500));
     
-    var IPAs = await GetIPAByCountryCode(countryId);
+    var IPAs = GetIPAByCountryCode(countryId);
     // console.log('IPA data loaded:', IPAs);
 
     var info = getInfoPanel(countryName, flagUrl, IPAs);
@@ -219,117 +140,16 @@ function getRandomColor() {
         b.toString(16).padStart(2, '0').toUpperCase();
 }
 
-// Function to load and parse the CSV
-async function loadPhoibleData() {
-    const url = 'https://raw.githubusercontent.com/phoible/dev/refs/heads/master/data/phoible.csv';
-    
-    try {
-        const response = await fetch(url);
-        if (!response.ok) {
-            throw new Error(`Failed to fetch CSV: ${response.statusText}`);
-        }
-        
-        const csvText = await response.text();
-        
-        // Parse with PapaParse (async callback style for large files)
-        return new Promise((resolve, reject) => {
-            Papa.parse(csvText, {
-                header: true, 
-                dynamicTyping: true, // Auto-convert numbers/strings
-                skipEmptyLines: true,
-                complete: (results) => {
-                    if (results.errors.length > 0) {
-                        reject(results.errors);
-                    } else {
-                        resolve(results.data); 
-                    }
-                }
-            });
-        });
-    } catch (error) {
-        console.error('Error loading PHOIBLE data:', error);
-        return [];
-    }
-}
+// Langues d'un pays et leur inventaire phonologique, lus dans IPA_DATA
+// (assets/data/ipa-data.js, généré à partir de PHOIBLE par scripts/build_data.py).
+function GetIPAByCountryCode(countrycode) {
+    const inventoryIds = IPA_DATA.countries[countrycode] || [];
+    const inventories = inventoryIds.map(id => IPA_DATA.inventories[id]);
 
-function groupPhonemesByLanguage(data) {
-    const grouped = {};
-    data.forEach(row => {
-        const lang = row.ISO6393 || row.Glottocode; // Use ISO or Glottocode as key
-        if (!grouped[lang]) grouped[lang] = new Set();
-        grouped[lang].add(row.Phoneme); // Add unique IPA symbols
-    });
-    return grouped; 
-}
-
-function groupLanguageNameByLanguageCode(data) {
-    const grouped = {};
-    data.forEach(row => {
-        const lang = row.ISO6393 || row.Glottocode; // Use ISO or Glottocode as key
-        // Only store the first language name encountered for each language code
-        if (!grouped[lang]) {
-            grouped[lang] = row.LanguageName;
-        }
-    });
-    return grouped; 
-}
-
-// Cache en mémoire du jeu de données pays -> langues, chargé une seule fois.
-// restcountries.com a déprécié ses endpoints /v1-/v4 (dont /v3.1 utilisé ici) :
-// ils renvoient désormais une erreur JSON sans en-tête CORS, ce qui apparaît
-// dans le navigateur comme une erreur CORS. Le nouveau /v5 nécessite une clé
-// d'API, inadapté à un site statique GitHub Pages. On utilise donc directement
-// le jeu de données source (mledoze/countries, même structure "languages"),
-// servi par jsDelivr qui autorise CORS pour tout le monde, sans clé ni quota.
-var countriesDataCache = null;
-
-async function loadCountriesData() {
-    if (countriesDataCache) return countriesDataCache;
-    const res = await fetch('https://cdn.jsdelivr.net/npm/world-countries@5.1.0/countries.json');
-    if (!res.ok) throw new Error(`Impossible de charger les données pays (HTTP ${res.status})`);
-    countriesDataCache = await res.json();
-    return countriesDataCache;
-}
-
-async function GetIPAByCountryCode(countrycode) {
-    var codes;
-    var country;
-    const countries = await loadCountriesData();
-    country = countries.find(c => c.cca2 === countrycode);
-
-    if (!country) {
-        console.error(`Aucun pays trouvé pour le code : ${countrycode}`);
-        return { IPAList: [], LanguageNameList: [] };
-    }
-
-    // Langues officielles (codes ISO 639-3, même format que restcountries)
-    const languages = country.languages || {};
-    codes = Object.keys(languages);
-
-    codes.forEach((code, index) => {
-        if (code === "ara") {
-            codes[index] = "arb";
-        }
-    });
-    
-    if (typeof specialCountries[countrycode] != 'undefined')
-    {
-        //remove this code
-        codes = specialCountries[countrycode];
-    }
-
-    //console.log(codes);
-
-    var IPAList = [];
-    var LanguageNameList = [];
-    codes.forEach((code) => { 
-        IPAList.push(languageDict[code]);  
-        LanguageNameList.push(languageNameDict[code]);
-    });
-
-    //console.log(IPAList);
-    //console.log(LanguageNameList);
-    return { IPAList, LanguageNameList };
+    return {
+        IPAList: inventories.map(inv => [...inv.consonants, ...inv.vowels, ...inv.tones]),
+        LanguageNameList: inventories.map(inv => inv.name)
+    };
 }
 
 function getInfoPanel(countryName, flagUrl, IPAs) {
@@ -440,7 +260,7 @@ function detectMultiConsonants(ipaSymbols) {
     
     // Common IPA consonant symbols (base consonants)
     const baseConsonants = new Set([
-        'p', 'b', 't', 'd', 'k', 'g', 'q', 'ɢ', 'ʔ',
+        'p', 'b', 't', 'd', 'k', 'ɡ', 'q', 'ɢ', 'ʔ',
         'm', 'ɱ', 'n', 'ɳ', 'ɲ', 'ŋ', 'ɴ',
         'ʙ', 'r', 'ʀ',
         'ⱱ', 'ɾ', 'ɽ',
@@ -562,7 +382,7 @@ function buildIPATable(ipaSymbols) {
             'columnHeaders': ['Bilabial', 'Labiodental', 'Dental', 'Alveolar', 'Post alveolar', 'Retroflex', 'Palatal', 'Velar', 'Uvular', 'Pharyngeal', 'Glottal'],
             'rowHeaders': ['Plosive', 'Nasal', 'Trill', 'Tap or Flap', 'Fricative', 'Lateral Fricative', 'Approximant', 'Lateral Approximant'],
             'data': [
-                [['p', 'b'], ['', ''], ['', ''], ['t', 'd'], ['', ''], ['ʈ', 'ɖ'], ['c', 'ɟ'], ['k', 'g'], ['q', 'ɢ'], ['', ''], ['ʔ', '']],
+                [['p', 'b'], ['', ''], ['', ''], ['t', 'd'], ['', ''], ['ʈ', 'ɖ'], ['c', 'ɟ'], ['k', 'ɡ'], ['q', 'ɢ'], ['', ''], ['ʔ', '']],
                 [['', 'm'], ['', 'ɱ'], ['', ''], ['', 'n'], ['', ''], ['', 'ɳ'], ['', 'ɲ'], ['', 'ŋ'], ['', 'ɴ'], ['', ''], ['', '']],
                 [['', 'ʙ'], ['', ''], ['', ''], ['', 'r'], ['', ''], ['', ''], ['', ''], ['', ''], ['', 'ʀ'], ['', ''], ['', '']],
                 [['', ''], ['', 'ⱱ'], ['', ''], ['', 'ɾ'], ['', ''], ['', 'ɽ'], ['', ''], ['', ''], ['', ''], ['', ''], ['', '']],
@@ -580,7 +400,7 @@ function buildIPATable(ipaSymbols) {
             'e': { x: 110, y: 155, rounded: false }, 'ø': { x: 140, y: 155, rounded: true },
             'ɛ': { x: 150, y: 240, rounded: false }, 'œ': { x: 180, y: 240, rounded: true },
             'æ': { x: 180, y: 290, rounded: false }, 'ɶ': { x: 220, y: 330, rounded: true },
-            'a': { x: 190, y: 330, rounded: true },
+            'a': { x: 190, y: 330, rounded: false },
 
             // Central vowels (middle section)
             'ɨ': { x: 197, y: 55, rounded: false }, 'ʉ': { x: 230, y: 55, rounded: true },
@@ -844,7 +664,7 @@ const soundMapping = {
     "c": "c.ogg",
     "ɟ": "u025f.ogg",
     "k": "k.ogg",
-    "g": "u0261.ogg",
+    "ɡ": "u0261.ogg",
     "q": "q.ogg",
     "ɢ": "u0262.ogg",
     "ʔ": "u0294.ogg",
