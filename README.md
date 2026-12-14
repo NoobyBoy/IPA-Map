@@ -1,137 +1,95 @@
 # IPA Map
 
-An interactive world map displaying the International Phonetic Alphabet (IPA) symbols used in languages across different countries.
+An interactive world map of the sounds of human languages. Click a country to see the consonants and vowels of its official languages, written in the International Phonetic Alphabet (IPA), and listen to them.
 
-**🌐 Try it online:** [https://noobyboy.github.io/IPA-Map/](https://noobyboy.github.io/IPA-Map/)
+**Try it: [noobyboy.github.io/IPA-Map](https://noobyboy.github.io/IPA-Map/)**
 
+## Using the map
 
-[![HTML5](https://img.shields.io/badge/HTML5-E34F26?logo=html5&logoColor=white)](https://html5.org/)
-[![CSS3](https://img.shields.io/badge/CSS3-1572B6?logo=css3&logoColor=white)](https://www.w3.org/Style/CSS/)
-[![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?logo=javascript&logoColor=black)](https://developer.mozilla.org/en-US/docs/Web/JavaScript)
+- **Find a country**: click it on the map, or type its name in the search box at the top. Drag to move the map; scroll or use the + and − buttons to zoom.
+- **Pick a language**: the panel shows one button per official language. The line under the buttons gives the number of phonemes and, when PHOIBLE describes a specific variety, its name (for example *Lisbon* for Portuguese in Portugal).
+- **Read the charts**:
+  - *Pulmonic consonants*: the standard IPA table, with places of articulation as columns and manners as rows. The sounds the language has are highlighted, with their diacritics (`tʰ`, `t̪`, `bː`); the others stay greyed out.
+  - *Vowels*: the IPA vowel chart. A `+` on a vowel means the language has several vowels at that spot (long, nasal…). They are all listed under *Vowel variants*.
+  - *Other sounds*: what the two charts cannot hold: affricates, prenasalized consonants, ejectives, implosives, clicks, diphthongs, tones, and other consonants such as `w`.
+  - Symbols with a dashed outline are marginal: rare, or found only in loanwords.
+- **Listen**: click a symbol, or reach it with Tab and press Enter or Space. A symbol with no recording of its own plays the one of its base symbol (`tʰ` plays `t`), and its tooltip says so. A few rare symbols have no recording at all.
+- **Close**: the × button, Escape, or the browser's Back button.
 
-## Overview
+## The data
 
-IPA Map is a web-based visualization tool that explores the phonetic diversity of languages worldwide. By clicking on any country, users can discover the specific IPA phonemes used in that country's official languages, providing insights into how speech sounds vary across different regions and cultures.
+The phonemes come from [PHOIBLE](https://phoible.org), a database of the sound inventories of more than 2,000 languages. The official languages of each country come from [mledoze/countries](https://github.com/mledoze/countries).
 
-## Features
+`scripts/build_data.py` combines both into a single file, `assets/data/ipa-data.js`, which the page loads like any other script: the site makes no data request while it runs. The file covers 249 countries and territories and 120 languages.
 
-- **🗺️ Interactive World Map**: Built with amCharts, featuring zoom, pan, and hover effects
-- **🔤 Country-Specific Phonetic Data**: Displays IPA symbols for each country's official languages
-- **📦 Bundled Data**: 
-  - Phoneme inventories from the PHOIBLE database, preprocessed into a small local file (no download at runtime)
-  - One representative inventory per language, with national varieties where PHOIBLE has them (e.g. American, Australian, New Zealand English)
-  - Special handling for multilingual countries and language variants
-- **🎨 Visual Design**: Responsive dark interface, layout adapted from HTML5 UP's Dimension theme
-- **🔊 Sounds**: Click a symbol in the chart to hear it
-- **🏳️ Country Flags**: Displays national flags alongside country information
-- **🌍 Comprehensive Coverage**: All recognized countries and territories with accurate linguistic data
+Good to know when reading the charts:
 
-## How It Works
+- **One description per language.** PHOIBLE often has several descriptions of the same language, from different sources, and they do not always agree. The script keeps one: a general or standard description rather than a regional one, preferably from a source with a readable notation, and among those the one closest to the others.
+- **National varieties** are used where PHOIBLE has them: American, Australian and New Zealand English, Brazilian and European Portuguese.
+- **Official languages only.** Regional and minority languages are not shown, and a few official languages are missing or replaced. Each adjustment is listed, with a comment, at the top of the script.
 
-### Data Sources
-- **PHOIBLE Database**: Provides comprehensive phoneme inventories for thousands of languages
-- **mledoze/countries** (`world-countries` package): Supplies official language information by country
-- **Custom Language Mapping**: Special handling for multilingual countries and language variants
+## Running it locally
 
-All of this is combined by `scripts/build_data.py` into `assets/data/ipa-data.js`, which the page loads like any other script. The site itself never calls an external data API.
+There is nothing to install and no build step.
 
-### Updating the Data
-The data file is generated, not edited by hand. To refresh it (Python 3.8+, no dependencies):
 ```bash
-python scripts/build_data.py
+git clone https://github.com/NoobyBoy/IPA-Map.git
+cd IPA-Map
+python -m http.server 8000
 ```
-The script downloads PHOIBLE and the country list, picks one inventory per language, writes `assets/data/ipa-data.js` and reports languages missing from PHOIBLE. Add `--details` to list the inventory chosen for each language.
 
-Per-country language lists and pinned inventories are set at the top of the script (`COUNTRY_LANGUAGES`, `PINNED_INVENTORIES`, `COUNTRY_INVENTORIES`).
+Then open http://localhost:8000. Opening `index.html` directly from disk works too: the scripts are plain `<script>` files, not ES modules.
 
-### Technical Implementation
-- **Frontend**: Plain HTML, CSS and JavaScript: no framework, no jQuery, no build step
-- **Mapping**: amCharts 5 with GeoJSON world data
-- **Data Processing**: Python build script (`scripts/build_data.py`), run once to generate the data file
-- **Styling**: A single hand-written stylesheet, layout adapted from HTML5 UP's Dimension theme
+An internet connection is still needed: amCharts, the fonts and the flags are loaded from CDNs.
 
-### Project Structure
+## Updating the data
+
+`assets/data/ipa-data.js` is generated: don't edit it by hand. To rebuild it (Python 3.8+, standard library only):
+
+```bash
+python scripts/build_data.py            # downloads PHOIBLE and the country list, writes the data file
+python scripts/build_data.py --details  # also lists the inventory chosen for each language
 ```
-index.html                 Page skeleton: header with the map, footer, country dialog
-assets/css/main.css        All styles
-assets/data/ipa-data.js    Generated data: languages per country and their phonemes
-assets/js/map.js           amCharts world map
-assets/js/country-panel.js Country dialog: language buttons, opening and closing
-assets/js/ipa-chart.js     Consonant table and vowel trapezoid
-assets/js/sounds.js        Symbol-to-audio mapping and playback
-assets/js/app.js           Entry point
-assets/ipa_sounds/         Audio recordings of consonants and vowels
-images/                    Background images
-scripts/build_data.py      Builds assets/data/ipa-data.js from PHOIBLE
+
+The script reports the languages it could not find in PHOIBLE. To change what a country shows, edit the tables at the top of the script:
+
+| Table | Use it to |
+| --- | --- |
+| `LANGUAGE_SUBSTITUTIONS` | Replace a generic language code everywhere (e.g. Arabic → Standard Arabic) |
+| `COUNTRY_LANGUAGES` | Set the full list of languages of a country |
+| `PINNED_INVENTORIES` | Choose the inventory of a language everywhere |
+| `COUNTRY_INVENTORIES` | Choose the inventory of a language in one country (national varieties) |
+
+Inventory IDs are PHOIBLE's `InventoryID`s, as printed by `--details`.
+
+## How it is built
+
+Plain HTML, CSS and JavaScript, with no framework. The map is drawn with [amCharts 5](https://www.amcharts.com/). IPA symbols are set in [Charis SIL](https://software.sil.org/charis/), a typeface designed for phonetic transcription, and the rest of the page in [Source Sans 3](https://github.com/adobe-fonts/source-sans).
+
 ```
-The scripts are plain `<script>` files (not ES modules), so the page also works when `index.html` is opened directly from disk.
-
-## Language Coverage
-
-The map covers all recognized countries and territories, including:
-- Major world languages and their regional variants
-- Indigenous languages where officially recognized
-- Special handling for multilingual countries (e.g., Switzerland, Belgium, Canada)
-- Accurate IPA representation using standardized phonetic symbols
-
-## Quick Start
-
-### Prerequisites
-- Modern web browser (Chrome, Firefox, Safari, Edge)
-- Internet connection (amCharts and flags are loaded from CDNs)
-
-### Installation
-1. Clone this repository:
-   ```bash
-   git clone https://github.com/NoobyBoy/IPA-Map.git
-   ```
-
-2. Navigate to the project directory:
-   ```bash
-   cd IPA-Map
-   ```
-
-3. Open `index.html` in your web browser:
-   ```bash
-   # Simply open the file in your preferred browser
-   # or use a local server for better development experience
-   python -m http.server 8000
-   # then visit http://localhost:8000
-   ```
-
-### Usage
-1. **Explore the Map**: Use mouse to pan and zoom the world map
-2. **Discover Phonetics**: Click on any country to see its IPA phoneme inventory
-3. **View Details**: Hover over countries to see their names and flags
-4. **Navigate**: Use zoom controls for detailed regional exploration
-
-## Credits
-
-- **PHOIBLE**: Moran, Steven & McCloy, Daniel (eds.), [phoible.org](https://phoible.org). Licensed under [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). `assets/data/ipa-data.js` is derived from it and shared under the same license.
-- **mledoze/countries**: [github.com/mledoze/countries](https://github.com/mledoze/countries), licensed under ODbL 1.0.
-- **Dimension** by [HTML5 UP](https://html5up.net): original page layout and background images, licensed under [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) (see `LICENSE.txt`).
+index.html                  Page: header with search, map, country panel, footer
+assets/css/main.css         All styles; colors are CSS variables at the top
+assets/data/ipa-data.js     Generated data: languages per country and their phonemes
+assets/js/utils.js          Small shared helpers
+assets/js/sounds.js         Which recording goes with which symbol, and playback
+assets/js/ipa-chart.js      Sorts an inventory and builds the consonant table, vowel chart and other sounds
+assets/js/country-panel.js  Country panel: language buttons, opening and closing, Back button
+assets/js/map.js            The amCharts world map
+assets/js/app.js            Entry point: connects the map, the panel and the search box
+assets/images/              The logo, and the browser and iOS icons made from it
+assets/ipa_sounds/          Recordings of consonants and vowels (.ogg)
+scripts/build_data.py       Builds assets/data/ipa-data.js from PHOIBLE and mledoze/countries
+```
 
 ## Contributing
 
-Contributions are welcome! Please consider the following:
+Issues and pull requests are welcome on [GitHub](https://github.com/NoobyBoy/IPA-Map/issues). To correct the data, change `scripts/build_data.py` and regenerate `assets/data/ipa-data.js` rather than editing the generated file.
 
-### Areas for Contribution
-- **Language Data**: Help improve phoneme inventories and language mappings
-- **UI/UX**: Enhance the user interface and experience
+## Credits and licenses
 
-### Guidelines
-1. Fork the repository
-2. Create a feature branch: `git checkout -b feature-name`
-3. Make your changes and test thoroughly
-4. Submit a pull request with a clear description
-
-### Support
-
-For questions, issues, or suggestions:
-1. Check existing [GitHub Issues](https://github.com/NoobyBoy/IPA-Map/issues)
-2. Create a new issue with detailed information
-3. Join discussions in the repository
-
----
-
-**Explore the world of phonetics with IPA Map! 🌍🔤**
+- **Phoneme inventories**: PHOIBLE, Moran, Steven & McCloy, Daniel (eds.), [phoible.org](https://phoible.org), licensed under [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). `assets/data/ipa-data.js` is derived from it and shared under the same license.
+- **Languages by country**: [mledoze/countries](https://github.com/mledoze/countries), licensed under [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/).
+- **Map**: [amCharts 5](https://www.amcharts.com/), under its free license, which keeps the amCharts logo on the map.
+- **Flags**: [flagcdn.com](https://flagcdn.com).
+- **Fonts**: Charis SIL (SIL International) and Source Sans 3 (Adobe), served by Google Fonts, both under the SIL Open Font License.
+- The first version of the page was built on **Dimension** by [HTML5 UP](https://html5up.net), licensed under [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). `LICENSE.txt` is that template's license.
