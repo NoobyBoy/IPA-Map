@@ -2,48 +2,61 @@
 <html lang="en">
 	<head>
 		<meta charset="utf-8" />
-		<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<meta name="description" content="An interactive world map of the speech sounds (IPA phonemes) used by the languages of each country." />
+		<meta name="color-scheme" content="dark" />
 		<title>IPA Map</title>
 		<link rel="preconnect" href="https://fonts.googleapis.com" />
-		<link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Source+Sans+Pro:300italic,600italic,300,600" />
+		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+		<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&display=swap" />
 		<link rel="stylesheet" href="assets/css/main.css" />
 	</head>
 	<body>
-		<!-- Animation d'entrée, seulement si JavaScript est actif -->
-		<script>document.body.classList.add('is-preload');</script>
+		<header class="site-header">
+			<div class="site-title">
+				<h1>International Phonetic Alphabet Map</h1>
+				<p>Discover the sounds used by the languages all over the world.</p>
+			</div>
+			<form class="country-search" role="search">
+				<label for="country-search-input" class="visually-hidden">Find a country</label>
+				<input id="country-search-input" type="search" list="country-list" placeholder="Find a country…" autocomplete="off" />
+				<datalist id="country-list"></datalist>
+			</form>
+		</header>
 
-		<div id="wrapper">
-			<header id="header">
-				<div class="content">
-					<div class="inner">
-						<h1>International Phonetic Alphabet Map</h1>
-						<p>Discover the sounds used by the languages all over the world.</p>
-						<noscript><p>This map needs JavaScript.</p></noscript>
-						<div id="chartdiv"></div>
-					</div>
+		<main class="layout">
+			<div class="map-area" role="region" aria-label="World map">
+				<div id="chartdiv"></div>
+				<p class="map-hint">Click a country to see the sounds of its languages.</p>
+				<noscript><p class="noscript-message">This map needs JavaScript.</p></noscript>
+			</div>
+
+			<aside id="country-panel" class="country-panel" aria-labelledby="country-name" hidden>
+				<div class="panel-header">
+					<h2 id="country-name" class="country-title" tabindex="-1"></h2>
+					<button type="button" class="panel-close" aria-label="Close">
+						<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+					</button>
 				</div>
-			</header>
+				<div id="panel-body" class="panel-body"></div>
+			</aside>
+		</main>
 
-			<footer id="footer">
-				<p class="copyright">&copy; IPA Map</p>
-				<p class="copyright">Design: <a href="https://html5up.net">HTML5 UP</a>.</p>
-			</footer>
-		</div>
-
-		<dialog id="country-dialog" class="country-dialog" aria-labelledby="country-name">
-			<article id="country-detail" tabindex="-1">
-				<button type="button" class="close" aria-label="Close">Close</button>
-				<div id="info-panel"></div>
-			</article>
-		</dialog>
-
-		<div id="bg"></div>
+		<footer class="site-footer">
+			<p>
+				Phonemes: <a href="https://phoible.org">PHOIBLE</a> (CC BY-SA 3.0)
+				· Languages by country: <a href="https://github.com/mledoze/countries">mledoze/countries</a> (ODbL)
+				· Flags: <a href="https://flagcdn.com">flagcdn</a>
+				· <a href="https://github.com/NoobyBoy/IPA-Map">Source on GitHub</a>
+			</p>
+		</footer>
 
 		<script src="https://cdn.amcharts.com/lib/5/index.js"></script>
 		<script src="https://cdn.amcharts.com/lib/5/map.js"></script>
 		<script src="https://cdn.amcharts.com/lib/5/geodata/worldLow.js"></script>
 		<script src="https://cdn.amcharts.com/lib/5/themes/Animated.js"></script>
 		<script src="assets/data/ipa-data.js"></script>
+		<script src="assets/js/utils.js"></script>
 		<script src="assets/js/sounds.js"></script>
 		<script src="assets/js/ipa-chart.js"></script>
 		<script src="assets/js/country-panel.js"></script>

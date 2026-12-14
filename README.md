@@ -15,14 +15,18 @@ IPA Map is a web-based visualization tool that explores the phonetic diversity o
 
 ## Features
 
-- **🗺️ Interactive World Map**: Built with amCharts, featuring zoom, pan, and hover effects
+- **🗺️ Interactive World Map**: Built with amCharts, featuring zoom, pan, and hover effects, plus a country search box
 - **🔤 Country-Specific Phonetic Data**: Displays IPA symbols for each country's official languages
+- **📊 Readable Charts**:
+  - Consonant table and vowel chart showing the phonemes exactly as the language has them (`tʰ`, `t̪`, `ɑ̃`…)
+  - An "Other sounds" section for everything outside the main chart: `w`, affricates, clicks, ejectives, diphthongs, tones…
+  - Symbols set in Charis SIL, a typeface designed for IPA
 - **📦 Bundled Data**: 
   - Phoneme inventories from the PHOIBLE database, preprocessed into a small local file (no download at runtime)
   - One representative inventory per language, with national varieties where PHOIBLE has them (e.g. American, Australian, New Zealand English)
   - Special handling for multilingual countries and language variants
-- **🎨 Visual Design**: Responsive dark interface, layout adapted from HTML5 UP's Dimension theme
-- **🔊 Sounds**: Click a symbol in the chart to hear it
+- **🎨 Visual Design**: Dark interface; the country panel opens beside the map, full screen on small screens
+- **🔊 Sounds**: Click a symbol (or press Enter on it) to hear it. Symbols with diacritics play the recording of their base symbol
 - **🏳️ Country Flags**: Displays national flags alongside country information
 - **🌍 Comprehensive Coverage**: All recognized countries and territories with accurate linguistic data
 
@@ -48,20 +52,20 @@ Per-country language lists and pinned inventories are set at the top of the scri
 - **Frontend**: Plain HTML, CSS and JavaScript: no framework, no jQuery, no build step
 - **Mapping**: amCharts 5 with GeoJSON world data
 - **Data Processing**: Python build script (`scripts/build_data.py`), run once to generate the data file
-- **Styling**: A single hand-written stylesheet, layout adapted from HTML5 UP's Dimension theme
+- **Styling**: A single hand-written stylesheet, colors as CSS variables at the top of `main.css`
 
 ### Project Structure
 ```
-index.html                 Page skeleton: header with the map, footer, country dialog
+index.html                 Page skeleton: header with search, map, country panel, footer
 assets/css/main.css        All styles
 assets/data/ipa-data.js    Generated data: languages per country and their phonemes
-assets/js/map.js           amCharts world map
-assets/js/country-panel.js Country dialog: language buttons, opening and closing
-assets/js/ipa-chart.js     Consonant table and vowel trapezoid
+assets/js/utils.js         Small shared helpers
 assets/js/sounds.js        Symbol-to-audio mapping and playback
-assets/js/app.js           Entry point
+assets/js/ipa-chart.js     Sorts an inventory and builds the consonant table, vowel chart and other sounds
+assets/js/country-panel.js Country panel: language buttons, opening and closing, back button
+assets/js/map.js           amCharts world map
+assets/js/app.js           Entry point: wires the map, the panel and the country search
 assets/ipa_sounds/         Audio recordings of consonants and vowels
-images/                    Background images
 scripts/build_data.py      Builds assets/data/ipa-data.js from PHOIBLE
 ```
 The scripts are plain `<script>` files (not ES modules), so the page also works when `index.html` is opened directly from disk.
@@ -78,7 +82,7 @@ The map covers all recognized countries and territories, including:
 
 ### Prerequisites
 - Modern web browser (Chrome, Firefox, Safari, Edge)
-- Internet connection (amCharts and flags are loaded from CDNs)
+- Internet connection (amCharts, fonts and flags are loaded from CDNs)
 
 ### Installation
 1. Clone this repository:
@@ -100,16 +104,18 @@ The map covers all recognized countries and territories, including:
    ```
 
 ### Usage
-1. **Explore the Map**: Use mouse to pan and zoom the world map
-2. **Discover Phonetics**: Click on any country to see its IPA phoneme inventory
-3. **View Details**: Hover over countries to see their names and flags
-4. **Navigate**: Use zoom controls for detailed regional exploration
+1. **Explore the Map**: Drag to pan, scroll or use the zoom buttons to zoom
+2. **Find a Country**: Click it on the map, or type its name in the search box
+3. **Discover Phonetics**: The panel shows each official language's phonemes; switch languages with the buttons at the top
+4. **Listen**: Click a symbol to hear it
+5. **Close**: Use the × button, Escape or the browser's back button
 
 ## Credits
 
 - **PHOIBLE**: Moran, Steven & McCloy, Daniel (eds.), [phoible.org](https://phoible.org). Licensed under [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). `assets/data/ipa-data.js` is derived from it and shared under the same license.
 - **mledoze/countries**: [github.com/mledoze/countries](https://github.com/mledoze/countries), licensed under ODbL 1.0.
-- **Dimension** by [HTML5 UP](https://html5up.net): original page layout and background images, licensed under [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) (see `LICENSE.txt`).
+- **Charis SIL** (SIL International) and **Source Sans 3** (Adobe), served by Google Fonts, both under the SIL Open Font License.
+- The first version of the page was built on **Dimension** by [HTML5 UP](https://html5up.net), licensed under [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) (see `LICENSE.txt`).
 
 ## Contributing
 

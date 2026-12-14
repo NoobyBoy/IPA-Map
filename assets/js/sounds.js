@@ -105,13 +105,19 @@ const VOWEL_SOUNDS = {
     "ɒ": "Open_back_rounded_vowel.ogg"
 };
 
+// Symbole -> chemin du fichier. Les symboles sont comparés sous forme décomposée (NFD) :
+// les données écrivent « ä » en deux caractères (a + tréma), ce fichier en un seul.
+const SOUND_FILES = new Map([
+    ...Object.entries(CONSONANT_SOUNDS).map(([symbol, file]) => [symbol.normalize('NFD'), 'assets/ipa_sounds/consonants/' + file]),
+    ...Object.entries(VOWEL_SOUNDS).map(([symbol, file]) => [symbol.normalize('NFD'), 'assets/ipa_sounds/vowels/' + file])
+]);
+
+function hasIPASound(symbol) {
+    return SOUND_FILES.has(symbol.normalize('NFD'));
+}
+
 function playIPASound(symbol) {
-    let path = null;
-    if (CONSONANT_SOUNDS[symbol]) {
-        path = 'assets/ipa_sounds/consonants/' + CONSONANT_SOUNDS[symbol];
-    } else if (VOWEL_SOUNDS[symbol]) {
-        path = 'assets/ipa_sounds/vowels/' + VOWEL_SOUNDS[symbol];
-    }
+    const path = SOUND_FILES.get(symbol.normalize('NFD'));
     if (path) {
         // Le navigateur peut refuser la lecture (ex. avant toute interaction) : on l'ignore.
         new Audio(path).play().catch(() => {});
